@@ -7,6 +7,9 @@ import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
 import Index from "./pages/Index";
 import { InfoPage } from "./pages/InfoPage";
+import NotFound from "./pages/NotFound";
+import Onboarding from "./pages/Onboarding";
+import Privacy from "./pages/Privacy";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import Terms from "./pages/Terms";
@@ -72,24 +75,6 @@ const App = () => (
               <InfoPage
                 title="Contact Sales"
                 description="Tell us about your hiring goals and we'll connect you with the right solutions."
-              />
-            }
-          />
-          <Route
-            path="/privacy"
-            element={
-              <InfoPage
-                title="Privacy Policy"
-                description="Our commitment to protecting your data and maintaining transparency."
-              />
-            }
-          />
-          <Route
-            path="/terms"
-            element={
-              <InfoPage
-                title="Terms of Service"
-                description="Review the terms that govern your use of HireAI."
               />
             }
           />

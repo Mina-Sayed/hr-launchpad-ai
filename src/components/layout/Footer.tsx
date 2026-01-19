@@ -4,7 +4,7 @@ import { Zap, Twitter, Linkedin, Github } from 'lucide-react';
 const footerLinks = {
   product: [
     { href: '/#features', label: 'Features' },
-    { href: '/pricing', label: 'Pricing' },
+    { href: '/#pricing', label: 'Pricing' },
     { href: '/#how-it-works', label: 'How It Works' },
   ],
   company: [
@@ -40,13 +40,31 @@ export function Footer() {
               AI-powered recruitment platform that helps you find the best talent faster.
             </p>
             <div className="flex gap-4">
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a
+                href="https://twitter.com"
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="HireAI on X"
+              >
                 <Twitter className="w-5 h-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a
+                href="https://www.linkedin.com"
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="HireAI on LinkedIn"
+              >
                 <Linkedin className="w-5 h-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a
+                href="https://github.com"
+                className="text-muted-foreground hover:text-foreground transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="HireAI on GitHub"
+              >
                 <Github className="w-5 h-5" />
               </a>
             </div>

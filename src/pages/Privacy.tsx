@@ -14,7 +14,7 @@ export default function Privacy() {
           </p>
         </div>
         <Button variant="outline" asChild className="w-fit">
-          <Link to="/signup">Back to sign up</Link>
+          <Link to="/">Back to home</Link>
         </Button>
       </div>
     </div>

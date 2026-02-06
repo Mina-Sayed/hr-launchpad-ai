@@ -1,5 +1,7 @@
 -- HR SaaS Boilerplate - Complete Database Schema
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- =============================================
 -- ENUMS
 -- =============================================
@@ -405,7 +407,7 @@ CREATE TABLE public.invites (
   email TEXT NOT NULL,
   role membership_role NOT NULL DEFAULT 'VIEWER',
   status invite_status NOT NULL DEFAULT 'PENDING',
-  token TEXT NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(32), 'hex'),
+  token TEXT NOT NULL UNIQUE DEFAULT encode(extensions.gen_random_bytes(32), 'hex'),
   expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '7 days'),
   accepted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -166,6 +166,7 @@ export type Database = {
       companies: {
         Row: {
           created_at: string
+          created_by: string | null
           id: string
           logo_url: string | null
           name: string
@@ -174,6 +175,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          created_by?: string | null
           id?: string
           logo_url?: string | null
           name: string
@@ -182,6 +184,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          created_by?: string | null
           id?: string
           logo_url?: string | null
           name?: string
@@ -189,6 +192,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      client_error_events: {
+        Row: {
+          component_stack: string | null
+          created_at: string
+          id: string
+          message: string
+          path: string | null
+          stack: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          component_stack?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          path?: string | null
+          stack?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          component_stack?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          path?: string | null
+          stack?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_error_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       credit_balances: {
         Row: {
@@ -271,6 +315,68 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interview_questions: {
+        Row: {
+          candidate_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string
+          id: string
+          job_id: string | null
+          questions: string[]
+          updated_at: string
+        }
+        Insert: {
+          candidate_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          job_id?: string | null
+          questions?: string[]
+          updated_at?: string
+        }
+        Update: {
+          candidate_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          job_id?: string | null
+          questions?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_questions_candidate_id_fkey"
+            columns: ["candidate_id"]
+            isOneToOne: false
+            referencedRelation: "candidates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_questions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_questions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interview_questions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
         ]
@@ -448,6 +554,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_credits: {
+        Args: {
+          _action_type: string
+          _company_id: string
+          _credits: number
+          _estimated_cost_usd?: number | null
+          _input_tokens?: number | null
+          _latency_ms?: number | null
+          _metadata?: Json | null
+          _model?: string
+          _output_tokens?: number | null
+          _provider?: string
+          _user_id: string
+        }
+        Returns: {
+          ok: boolean
+          credits_remaining: number
+        }[]
+      }
       get_user_role_in_company: {
         Args: { _company_id: string; _user_id: string }
         Returns: Database["public"]["Enums"]["membership_role"]

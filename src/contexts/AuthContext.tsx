@@ -8,6 +8,7 @@ interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
+  companiesLoading: boolean;
   currentCompany: Company | null;
   currentMembership: Membership | null;
   companies: (Membership & { company: Company })[];
@@ -15,10 +16,12 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
+  requestPasswordReset: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   switchCompany: (companyId: string) => void;
   refreshCompanies: () => Promise<void>;
-  refreshCredits: () => Promise<void>;
+  refreshCredits: (companyId?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [companiesLoading, setCompaniesLoading] = useState(false);
   const [companies, setCompanies] = useState<(Membership & { company: Company })[]>([]);
   const [currentCompanyId, setCurrentCompanyId] = useState<string | null>(null);
   const [credits, setCredits] = useState<CreditBalance | null>(null);
@@ -45,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchCompanies = async (userId: string) => {
+    setCompaniesLoading(true);
     const { data } = await supabase
       .from('memberships')
       .select('*, company:companies(*)')
@@ -62,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setCurrentCompanyId(memberships[0].company_id);
       }
     }
+    setCompaniesLoading(false);
   };
 
   const fetchCredits = async (companyId: string) => {
@@ -81,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(session?.user ?? null);
         
         if (session?.user) {
+          setCompaniesLoading(true);
           // Use setTimeout to avoid potential race conditions
           setTimeout(() => {
             fetchProfile(session.user.id);
@@ -91,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setCompanies([]);
           setCurrentCompanyId(null);
           setCredits(null);
+          setCompaniesLoading(false);
         }
         
         setLoading(false);
@@ -102,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
+        setCompaniesLoading(true);
         fetchProfile(session.user.id);
         fetchCompanies(session.user.id);
       }
@@ -146,6 +155,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error as Error | null };
   };
 
+  const requestPasswordReset = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    return { error: error as Error | null };
+  };
+
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    return { error: error as Error | null };
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     localStorage.removeItem('currentCompanyId');
@@ -161,9 +182,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const refreshCredits = async () => {
-    if (currentCompanyId) {
-      await fetchCredits(currentCompanyId);
+  const refreshCredits = async (companyId?: string) => {
+    const targetCompanyId = companyId ?? currentCompanyId;
+    if (targetCompanyId) {
+      await fetchCredits(targetCompanyId);
     }
   };
 
@@ -174,6 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         profile,
         loading,
+        companiesLoading,
         currentCompany,
         currentMembership,
         companies,
@@ -181,6 +204,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signInWithGoogle,
+        requestPasswordReset,
+        updatePassword,
         signOut,
         switchCompany,
         refreshCompanies,

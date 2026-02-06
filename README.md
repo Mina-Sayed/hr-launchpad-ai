@@ -1,73 +1,51 @@
-# Welcome to your Lovable project
+# HR Launchpad AI
 
-## Project info
+HR Launchpad AI is a Vite + React + TypeScript app for AI-assisted hiring workflows. The UI is built with Tailwind CSS and shadcn-ui components, and the client integrates with Supabase for auth and data.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Getting Started
+1. Install dependencies (npm is the standard here; keep `package-lock.json`):
+   ```sh
+   npm ci
+   ```
+2. Create a local env file:
+   ```sh
+   cp .env.example .env
+   ```
+3. Fill in the required Supabase values, then start the dev server:
+   ```sh
+   npm run dev
+   ```
 
-## How can I edit this code?
+### Environment Variables
+| Variable | Description |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon key (JWT-looking string; required for Edge Functions auth) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Fallback Supabase public key (use only if `VITE_SUPABASE_ANON_KEY` is not set) |
+| `GEMINI_API_KEY` | Google AI Studio API key (used by Edge Functions for resume analysis and interview questions) |
 
-There are several ways of editing your application.
+## Project Structure
+- `src/` app source (entry points: `src/main.tsx`, `src/App.tsx`)
+- `src/components/` shared UI components
+- `src/pages/` route-level screens
+- `src/hooks/`, `src/contexts/`, `src/lib/` shared logic and utilities
+- `src/test/` Vitest setup and tests
+- `public/` static assets
+- `supabase/` schema/migrations and config
 
-**Use Lovable**
+## Scripts
+- `npm run dev` start local dev server
+- `npm run build` production build
+- `npm run preview` preview production build
+- `npm run lint` ESLint checks
+- `npm run test` run Vitest once
+- `npm run test:watch` run Vitest in watch mode
+- `npm run typecheck` run `tsc` without emitting
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Code Style
+- TypeScript + React with Tailwind utility classes in JSX.
+- Naming: `PascalCase` for components, `camelCase` for functions/variables.
+- ESLint is the formatter of record (no Prettier in this repo).
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## CI
+GitHub Actions runs `npm run lint`, `npm run test`, `npm run typecheck`, and `npm run build` on PRs and pushes to `main`.

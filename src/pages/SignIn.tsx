@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Zap, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
@@ -14,27 +14,43 @@ export default function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
+  const {
+    signIn,
+    signInWithGoogle,
+    user,
+    loading: authLoading,
+    companiesLoading,
+    currentCompany,
+  } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !companiesLoading && user) {
+      const nextPath = searchParams.get('next') ?? sessionStorage.getItem('post_auth_next');
+      if (nextPath) {
+        sessionStorage.removeItem('post_auth_next');
+        navigate(nextPath, { replace: true });
+        return;
+      }
+      navigate(currentCompany ? '/dashboard' : '/onboarding', { replace: true });
+    }
+  }, [authLoading, companiesLoading, currentCompany, navigate, searchParams, user]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await signIn(email, password);
 
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    } else {
-      navigate('/dashboard');
     }
     setLoading(false);
   };
 
   const handleGoogleSignIn = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/dashboard` },
-    });
+    const { error } = await signInWithGoogle();
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     }

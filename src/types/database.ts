@@ -20,6 +20,7 @@ export interface Company {
   name: string;
   slug: string;
   logo_url: string | null;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -135,6 +136,28 @@ export interface AIUsageEvent {
   model: string;
   latency_ms: number | null;
   metadata: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface InterviewQuestion {
+  id: string;
+  company_id: string;
+  job_id: string | null;
+  candidate_id: string | null;
+  created_by: string;
+  questions: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ClientErrorEvent {
+  id: string;
+  user_id: string | null;
+  message: string;
+  stack: string | null;
+  component_stack: string | null;
+  path: string | null;
+  user_agent: string | null;
   created_at: string;
 }
 

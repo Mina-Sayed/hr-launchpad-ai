@@ -2,13 +2,33 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
+const SUPABASE_PUBLISHABLE_KEY = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+const SUPABASE_KEY = SUPABASE_ANON_KEY || SUPABASE_PUBLISHABLE_KEY;
+
+if (!SUPABASE_ANON_KEY && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
+  console.warn(
+    'Supabase: VITE_SUPABASE_ANON_KEY is not set. Edge Functions may return 401 "Invalid JWT". Set VITE_SUPABASE_ANON_KEY to your anon/public API key (JWT-looking string).'
+  );
+}
+
+try {
+  // Validate early so misconfig shows up as a clear error (instead of runtime 401s).
+  new URL(SUPABASE_URL);
+  if (!SUPABASE_KEY) {
+    throw new Error('Missing Supabase API key');
+  }
+} catch {
+  throw new Error(
+    'Supabase env misconfigured: set VITE_SUPABASE_URL to https://<project-ref>.supabase.co and set VITE_SUPABASE_ANON_KEY (or VITE_SUPABASE_PUBLISHABLE_KEY).'
+  );
+}
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     storage: localStorage,
     persistSession: true,

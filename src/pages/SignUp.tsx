@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Zap, Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function SignUp() {
   const [fullName, setFullName] = useState('');
@@ -16,19 +16,19 @@ export default function SignUp() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { signUp, user, loading: authLoading, currentCompany } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      navigate(currentCompany ? '/dashboard' : '/onboarding', { replace: true });
+    }
+  }, [authLoading, currentCompany, navigate, user]);
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: { full_name: fullName },
-      },
-    });
+    const { error } = await signUp(email, password, fullName);
 
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
